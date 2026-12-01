@@ -111,15 +111,15 @@ az ad app federated-credential create \
 # Add the production-environment subject for terraform-apply.yml
 python3 - <<'PY'
 import json
-p = "federated-credential.json"
+p = "github-main-credential.json"
 d = json.load(open(p))
 d["name"] = "github-production"
-d["subject"] = "repo:OWNER/REPO:environment:production"
+d["subject"] = "repo:Ardhendu7@54166812/azure-aks-ai-terraform@1479042156:environment:production"
 json.dump(d, open(p, "w"))
 PY
 az ad app federated-credential create \
   --id "$APP_ID" \
-  --parameters federated-credential.json
+  --parameters github-main-credential.json
 ```
 
 Create **two** federated credentials because the workflows use different subjects:
