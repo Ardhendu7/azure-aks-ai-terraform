@@ -5,6 +5,8 @@ from pydantic import BaseModel
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://ollama.ai-lab.svc.cluster.local:11434")
 MODEL = os.getenv("OLLAMA_MODEL", "tinyllama")
