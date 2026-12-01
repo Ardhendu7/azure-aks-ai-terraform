@@ -10,6 +10,13 @@ terraform {
 
   # Configure an Azure Blob backend before using GitHub-hosted plan/apply.
   # See README.md. Never commit state files.
+  backend "azurerm" {
+    resource_group_name   = "rg-tfstate-lab"
+    storage_account_name  = "stotfstatelab12345"
+    container_name        = "tfstate"
+    key                   = "aks-ai-lab.tfstate"
+    use_azuread_auth      = true
+  }
 }
 
 provider "azurerm" {
