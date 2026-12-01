@@ -19,12 +19,34 @@ async def health():
     return {"status": "ok"}
 
 @app.post("/generate")
-async def generate(body: Prompt):
+async def generate(request: Prompt):
+    current_time = datetime.now(
+        ZoneInfo("Europe/Amsterdam")
+    )
+
+    system_context = f"""
+    You are a helpful AI assistant.
+
+    Current date and time:
+    {current_time.strftime("%A, %d %B %Y, %H:%M:%S")}
+
+    Use this date and time when answering questions
+    about today, tomorrow, yesterday, and future dates.
+    Do not guess the current date.
+    """
+
+    full_prompt = f"""
+    {system_context}
+
+    User question: {request.prompt}
+
+    Answer:
+    """
     try:
         async with httpx.AsyncClient(timeout=180) as client:
             response = await client.post(
                 f"{OLLAMA_URL}/api/generate",
-                json={"model": MODEL, "prompt": body.prompt, "stream": False},
+                json={"model": MODEL, "prompt": full_prompt, "stream": False},
             )
             response.raise_for_status()
             return response.json()
