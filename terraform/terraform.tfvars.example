@@ -1,4 +1,4 @@
-location     = "westeurope"
+location     = "swedencentral"
 project_name = "aks-ai-lab"
-node_vm_size = "Standard_B2s"
+node_vm_size = "Standard_B2s_v2"
 node_count   = 1

@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: ghcr.io/REPLACE_OWNER/REPLACE_REPO/ai-api:latest
+          image: ghcr.io/Ardhendu7/azure-aks-ai-terraform/ai-api:latest
           ports:
             - containerPort: 8080
           env:
