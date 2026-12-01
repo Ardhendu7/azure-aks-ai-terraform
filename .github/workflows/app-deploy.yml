@@ -62,6 +62,6 @@ jobs:
         env:
           IMAGE: ${{ steps.image.outputs.name }}
         run: |
-          sed "s|ghcr.io/REPLACE_OWNER/REPLACE_REPO/ai-api:latest|$IMAGE|" \
+          sed "s|ghcr.io/Ardhendu7/azure-aks-ai-terraform/ai-api:latest|$IMAGE|" \
             kubernetes/api.yaml | kubectl apply -f -
           kubectl -n ai-lab rollout status deployment/ai-api --timeout=5m
