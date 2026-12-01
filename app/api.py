@@ -2,6 +2,9 @@ import os
 import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from pathlib import Path
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://ollama.ai-lab.svc.cluster.local:11434")
 MODEL = os.getenv("OLLAMA_MODEL", "tinyllama")
@@ -27,3 +30,16 @@ async def generate(body: Prompt):
             return response.json()
     except httpx.HTTPError as exc:
         raise HTTPException(status_code=502, detail=f"Ollama request failed: {exc}")
+
+
+STATIC_DIR = Path(__file__).parent / "static"
+
+app.mount(
+    "/static",
+    StaticFiles(directory=STATIC_DIR),
+    name="static"
+)
+
+@app.get("/")
+async def home():
+    return FileResponse(STATIC_DIR / "index.html")

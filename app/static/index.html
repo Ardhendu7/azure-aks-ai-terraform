@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My AKS AI Chat</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 30px 15px;
+    }
+    .chat {
+      max-width: 750px;
+      margin: auto;
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 3px 15px #0001;
+    }
+    h2 { margin-top: 0; }
+    #messages {
+      height: 450px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+    .message {
+      padding: 10px 13px;
+      margin: 10px 0;
+      border-radius: 9px;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+    .user { background: #dbeafe; text-align: right; }
+    .bot { background: #f3f4f6; }
+    .input-area { display: flex; gap: 8px; }
+    input {
+      flex: 1;
+      padding: 13px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    button {
+      padding: 12px 20px;
+      background: #2563eb;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .5; cursor: wait; }
+    #status { color: #666; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="chat">
+    <h2>My AKS AI Chat</h2>
+    <p>Ask TinyLlama anything!</p>
+
+    <div id="messages">
+      <div class="message bot">
+        Hello! I am your AI assistant. How can I help?
+      </div>
+    </div>
+
+    <div class="input-area">
+      <input id="prompt" placeholder="Type your message..."
+             onkeydown="if(event.key==='Enter') sendMessage()">
+      <button id="send" onclick="sendMessage()">Send</button>
+    </div>
+    <p id="status"></p>
+  </div>
+
+  <script>
+    async function sendMessage() {
+      const input = document.getElementById("prompt");
+      const button = document.getElementById("send");
+      const messages = document.getElementById("messages");
+      const status = document.getElementById("status");
+      const prompt = input.value.trim();
+
+      if (!prompt) return;
+
+      addMessage(prompt, "user");
+      input.value = "";
+      button.disabled = true;
+      status.textContent = "AI is thinking...";
+
+      try {
+        const response = await fetch("/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+
+        if (!response.ok) throw new Error("Request failed");
+        const data = await response.json();
+        addMessage(data.response || "No response received.", "bot");
+      } catch (error) {
+        addMessage("Sorry, something went wrong. Please try again.", "bot");
+      } finally {
+        button.disabled = false;
+        status.textContent = "";
+        input.focus();
+        messages.scrollTop = messages.scrollHeight;
+      }
+    }
+
+    function addMessage(text, type) {
+      const messages = document.getElementById("messages");
+      const div = document.createElement("div");
+      div.className = "message " + type;
+      div.textContent = text;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+  </script>
+</body>
+</html>
